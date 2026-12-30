@@ -29,103 +29,115 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
 
-  <!-- Identity Picker Modal -->
-  <div id="identityModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center">
-      <div class="text-4xl mb-2">🛒</div>
-      <h2 class="text-xl font-bold text-slate-800">ආයුබෝවන්!</h2>
-      <p class="text-sm text-slate-500 mt-1 mb-6">ඔයා කවුද කියලා තෝරන්න</p>
-      <div class="grid grid-cols-2 gap-3">
-        <button onclick="selectUser('Duli')" class="flex flex-col items-center p-4 rounded-2xl border-2 border-teal-100 bg-teal-50 hover:border-teal-500 transition active:scale-95">
-          <div class="w-12 h-12 rounded-full bg-teal-500 text-white flex items-center justify-center text-xl font-bold mb-2">D</div>
-          <span class="font-semibold text-teal-800">Duli</span>
-        </button>
-        <button onclick="selectUser('Nipuu')" class="flex flex-col items-center p-4 rounded-2xl border-2 border-rose-100 bg-rose-50 hover:border-rose-500 transition active:scale-95">
-          <div class="w-12 h-12 rounded-full bg-rose-500 text-white flex items-center justify-center text-xl font-bold mb-2">N</div>
-          <span class="font-semibold text-rose-800">Nipuu</span>
-        </button>
-      </div>
+  <!-- Loading Screen -->
+  <div id="loadingScreen" class="fixed inset-0 bg-slate-50 z-50 flex flex-col items-center justify-center p-4">
+    <div class="text-4xl mb-3">🛒</div>
+    <p class="text-sm font-medium text-slate-500">Loading Duli & Nipuu...</p>
+  </div>
+
+  <!-- Google Sign-In Screen -->
+  <div id="loginScreen" class="fixed inset-0 bg-slate-50 z-40 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-sm w-full p-7 text-center">
+      <div class="text-5xl mb-3">🛒</div>
+      <h1 class="text-2xl font-bold text-slate-800">Duli & Nipuu</h1>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Private Shared Grocery List</p>
+      <p id="loginError" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3 mb-4"></p>
+      <button onclick="signInWithGoogle()" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm py-3 px-4 rounded-2xl shadow-sm transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        Google ගිණුමෙන් ඇතුළු වන්න
+      </button>
     </div>
   </div>
 
-  <!-- Header -->
-  <header id="appHeader" class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 shadow-sm">
-    <div class="max-w-lg mx-auto">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-lg font-bold tracking-tight flex items-center gap-1.5">
-            <span>🛒</span> Duli & Nipuu
-          </h1>
-          <p class="text-xs text-slate-500">Shared Grocery List</p>
+  <!-- Main App -->
+  <div id="appContainer" class="hidden">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 shadow-sm">
+      <div class="max-w-lg mx-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-lg font-bold tracking-tight flex items-center gap-1.5">
+              <span>🛒</span> Duli & Nipuu
+            </h1>
+            <p class="text-xs text-slate-500">Shared Grocery List</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="userBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border">
+              <span id="userDot" class="w-2 h-2 rounded-full"></span>
+              <span id="userName">User</span>
+            </span>
+            <button onclick="logoutUser()" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg border border-slate-200 bg-white active:scale-95" title="Sign out">
+              Logout
+            </button>
+          </div>
         </div>
-        <button onclick="openIdentityModal()" id="userBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition active:scale-95">
-          <span id="userDot" class="w-2.5 h-2.5 rounded-full"></span>
-          <span id="userName">Switch</span>
-        </button>
+
+        <!-- Live Presence Bar -->
+        <div class="mt-2.5 flex items-center gap-2 text-xs bg-slate-100/80 rounded-xl px-3 py-1.5 text-slate-600">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+          <span id="presenceText">Connecting live...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
+      <!-- Add Item Card -->
+      <form id="addForm" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 mb-4">
+        <div class="flex gap-2 mb-2.5">
+          <input id="itemName" type="text" required placeholder="බඩුවේ නම (උදා: කැරට්)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="itemQty" type="text" placeholder="ප්‍රමාණය (500g)" class="w-28 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="itemCategory" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="vegetables">🥕 එළවළු (Vegetables)</option>
+            <option value="fruits">🍎 පළතුරු (Fruits)</option>
+            <option value="spices">🌶️ කුළුබඩු / වියළි ආහාර</option>
+            <option value="other">🛒 වෙනත් දේවල් (Other)</option>
+          </select>
+          <button type="submit" id="addBtn" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
+            + Add
+          </button>
+        </div>
+      </form>
+
+      <!-- Category Filter Tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-2 mb-3 text-xs font-medium">
+        <button onclick="setFilter('all')" data-filter="all" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-slate-800 text-white">සියල්ල (All)</button>
+        <button onclick="setFilter('vegetables')" data-filter="vegetables" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">🥕 එළවළු</button>
+        <button onclick="setFilter('fruits')" data-filter="fruits" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">🍎 පළතුරු</button>
+        <button onclick="setFilter('spices')" data-filter="spices" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">🌶️ කුළුබඩු/වියළි</button>
+        <button onclick="setFilter('other')" data-filter="other" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">🛒 වෙනත්</button>
       </div>
 
-      <!-- Live Presence Bar -->
-      <div id="presenceBar" class="mt-2.5 flex items-center gap-2 text-xs bg-slate-100/80 rounded-xl px-3 py-1.5 text-slate-600">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-        <span id="presenceText">Connecting live...</span>
+      <!-- Active Items Container -->
+      <div id="activeList" class="space-y-4"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-10 text-slate-400">
+        <div class="text-4xl mb-2">✨</div>
+        <p class="text-sm">ගන්න බඩු මුකුත් නෑ — උඩින් add කරන්න!</p>
       </div>
-    </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="max-w-lg mx-auto px-4 pt-4">
-
-    <!-- Add Item Card -->
-    <form id="addForm" class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 mb-4">
-      <div class="flex gap-2 mb-2.5">
-        <input id="itemName" type="text" required placeholder="බඩුවේ නම (උදා: කැරට්)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-        <input id="itemQty" type="text" placeholder="ප්‍රමාණය (500g)" class="w-28 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-      </div>
-      <div class="flex items-center gap-2">
-        <select id="itemCategory" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
-          <option value="vegetables">🥕 එළවළු (Vegetables)</option>
-          <option value="fruits">🍎 පළතුරු (Fruits)</option>
-          <option value="spices">🌶️ කුළුබඩු / වියළි ආහාර</option>
-          <option value="other">🛒 වෙනත් දේවල් (Other)</option>
-        </select>
-        <button type="submit" id="addBtn" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
-          + Add
-        </button>
-      </div>
-    </form>
-
-    <!-- Category Filter Tabs -->
-    <div class="flex gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar text-xs font-medium">
-      <button onclick="setFilter('all')" data-filter="all" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-slate-800 text-white">සියල්ල (All)</button>
-      <button onclick="setFilter('vegetables')" data-filter="vegetables" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">🥕 එළවළු</button>
-      <button onclick="setFilter('fruits')" data-filter="fruits" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">🍎 පළතුරු</button>
-      <button onclick="setFilter('spices')" data-filter="spices" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">🌶️ කුළුබඩු/වියළි</button>
-      <button onclick="setFilter('other')" data-filter="other" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">🛒 වෙනත්</button>
-    </div>
-
-    <!-- Active Items Container -->
-    <div id="activeList" class="space-y-4"></div>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden text-center py-10 text-slate-400">
-      <div class="text-4xl mb-2">✨</div>
-      <p class="text-sm">ගන්න බඩු මුකුත් නෑ — උඩින් add කරන්න!</p>
-    </div>
-
-    <!-- Purchased Section -->
-    <section id="purchasedSection" class="mt-8 hidden">
-      <div class="flex items-center justify-between mb-2.5 px-1">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-          <span>✅</span> ගත්ත බඩු (<span id="purchasedCount">0</span>)
-        </h2>
-        <button onclick="clearPurchased()" class="text-xs font-semibold text-rose-500 hover:text-rose-600 active:scale-95">
-          සියල්ල Delete කරන්න
-        </button>
-      </div>
-      <div id="purchasedList" class="space-y-2 opacity-75"></div>
-    </section>
-
-  </main>
+      <!-- Purchased Section -->
+      <section id="purchasedSection" class="mt-8 hidden">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <span>✅</span> ගත්ත බඩු (<span id="purchasedCount">0</span>)
+          </h2>
+          <button onclick="clearPurchased()" class="text-xs font-semibold text-rose-500 hover:text-rose-600 active:scale-95">
+            සියල්ල Delete කරන්න
+          </button>
+        </div>
+        <div id="purchasedList" class="space-y-2 opacity-75"></div>
+      </section>
+    </main>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg hidden z-50 whitespace-nowrap"></div>
@@ -134,11 +146,18 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
       getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc,
       onSnapshot, serverTimestamp, query, orderBy, writeBatch
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    // Your Firebase Configuration
+    const ALLOWED_USERS = {
+      "dulithakrishan@gmail.com": "Duli",
+      "nipunijayasinghe24@gmail.com": "Nipuu"
+    };
+
     const firebaseConfig = {
       apiKey: "AIzaSyBtny2YuBNjYa74FAqOD1sxhZQ-wwmsAr4",
       authDomain: "duli-and-nipuu-grocery-list.firebaseapp.com",
@@ -150,7 +169,9 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
     const CATEGORIES = {
       vegetables: { label: "🥕 එළවළු (Vegetables)", color: "text-emerald-700" },
@@ -159,24 +180,65 @@
       other: { label: "🛒 වෙනත් දේවල් (Other)", color: "text-slate-700" }
     };
 
-    let currentUser = localStorage.getItem("grocery_user") || null;
+    let currentUser = null;
     let currentFilter = "all";
     let allItems = [];
     let isFirstLoad = true;
     let presenceInterval = null;
+    let unsubPresence = null;
+    let unsubGroceries = null;
 
-    // UI Helpers
-    window.openIdentityModal = () => {
-      document.getElementById("identityModal").classList.remove("hidden");
+    // Auth Actions
+    window.signInWithGoogle = async () => {
+      document.getElementById("loginError").classList.add("hidden");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        const errEl = document.getElementById("loginError");
+        errEl.textContent = "Login error: " + err.message;
+        errEl.classList.remove("hidden");
+      }
     };
 
-    window.selectUser = (name) => {
-      currentUser = name;
-      localStorage.setItem("grocery_user", name);
-      document.getElementById("identityModal").classList.add("hidden");
+    window.logoutUser = async () => {
+      if (presenceInterval) clearInterval(presenceInterval);
+      if (unsubPresence) unsubPresence();
+      if (unsubGroceries) unsubGroceries();
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      const loading = document.getElementById("loadingScreen");
+      const login = document.getElementById("loginScreen");
+      const appEl = document.getElementById("appContainer");
+      const errEl = document.getElementById("loginError");
+
+      loading.classList.add("hidden");
+
+      if (!user) {
+        appEl.classList.add("hidden");
+        login.classList.remove("hidden");
+        return;
+      }
+
+      const email = (user.email || "").toLowerCase();
+      const matchedName = ALLOWED_USERS[email];
+
+      if (!matchedName) {
+        errEl.textContent = `"${email}" ගිණුමට මේ list එකට access නැහැ.`;
+        errEl.classList.remove("hidden");
+        await signOut(auth);
+        appEl.classList.add("hidden");
+        login.classList.remove("hidden");
+        return;
+      }
+
+      currentUser = matchedName;
+      login.classList.add("hidden");
+      appEl.classList.remove("hidden");
       applyUserTheme();
-      startPresenceHeartbeat();
-    };
+      startListeners();
+    });
 
     function applyUserTheme() {
       const badge = document.getElementById("userBadge");
@@ -185,15 +247,15 @@
       const addBtn = document.getElementById("addBtn");
 
       if (currentUser === "Nipuu") {
-        badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 transition active:scale-95";
-        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+        badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700";
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
         addBtn.className = "px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold shadow-sm transition active:scale-95";
       } else {
-        badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border border-teal-200 bg-teal-50 text-teal-700 transition active:scale-95";
-        dot.className = "w-2.5 h-2.5 rounded-full bg-teal-500";
+        badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-teal-200 bg-teal-50 text-teal-700";
+        dot.className = "w-2 h-2 rounded-full bg-teal-500";
         addBtn.className = "px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition active:scale-95";
       }
-      nameEl.textContent = currentUser || "Select";
+      nameEl.textContent = currentUser;
     }
 
     function showToast(msg) {
@@ -205,7 +267,6 @@
       setTimeout(() => toast.classList.add("hidden"), 3000);
     }
 
-    // Live Presence Heartbeat (updates every 20 seconds)
     async function pingPresence() {
       if (!currentUser) return;
       try {
@@ -218,38 +279,56 @@
       }
     }
 
-    function startPresenceHeartbeat() {
+    function startListeners() {
       if (presenceInterval) clearInterval(presenceInterval);
       pingPresence();
       presenceInterval = setInterval(pingPresence, 20000);
-    }
 
-    // Listen to Presence
-    onSnapshot(collection(db, "presence"), (snapshot) => {
-      const now = Date.now();
-      const online = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        if (now - data.lastSeen < 45000) {
-          online.push(data.name);
+      if (unsubPresence) unsubPresence();
+      unsubPresence = onSnapshot(collection(db, "presence"), (snapshot) => {
+        const now = Date.now();
+        const online = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (now - data.lastSeen < 45000) online.push(data.name);
+        });
+
+        const textEl = document.getElementById("presenceText");
+        if (online.includes("Duli") && online.includes("Nipuu")) {
+          textEl.innerHTML = "<strong>Duli</strong> සහ <strong>Nipuu</strong> දෙන්නම දැන් online ඉන්නවා! 💚";
+        } else if (online.length === 1) {
+          textEl.innerHTML = online[0] === currentUser ? "ඔයා විතරයි දැන් online" : `<strong>${online[0]}</strong> දැන් online ඉන්නවා`;
+        } else {
+          textEl.textContent = "දැන් කවුරුත් online නැහැ";
         }
       });
 
-      const textEl = document.getElementById("presenceText");
-      if (online.includes("Duli") && online.includes("Nipuu")) {
-        textEl.innerHTML = "<strong>Duli</strong> සහ <strong>Nipuu</strong> දෙන්නම දැන් online ඉන්නවා! 💚";
-      } else if (online.length === 1) {
-        const other = online[0] === currentUser ? "ඔයා විතරයි දැන් online" : `<strong>${online[0]}</strong> දැන් online ඉන්නවා`;
-        textEl.innerHTML = other;
-      } else {
-        textEl.textContent = "දැන් කවුරුත් online නැහැ";
-      }
-    });
+      if (unsubGroceries) unsubGroceries();
+      isFirstLoad = true;
+      const q = query(collection(db, "groceries"), orderBy("createdAt", "desc"));
+      unsubGroceries = onSnapshot(q, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+          if (!isFirstLoad) {
+            const d = change.doc.data();
+            if (d.updatedBy && d.updatedBy !== currentUser) {
+              if (change.type === "added") showToast(`${d.updatedBy} "${d.name}" එකතු කළා ✨`);
+              if (change.type === "modified") showToast(`${d.updatedBy} "${d.name}" ${d.purchased ? "ගත්තා ✅" : "ආයෙත් දැම්මා"}`);
+            }
+          }
+        });
+        isFirstLoad = false;
 
-    // Add Item
+        allItems = [];
+        snapshot.forEach((docSnap) => {
+          allItems.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        renderList();
+      });
+    }
+
     document.getElementById("addForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return openIdentityModal();
+      if (!currentUser) return;
 
       const name = document.getElementById("itemName").value.trim();
       const qty = document.getElementById("itemQty").value.trim();
@@ -258,9 +337,7 @@
 
       try {
         await addDoc(collection(db, "groceries"), {
-          name,
-          qty,
-          category,
+          name, qty, category,
           purchased: false,
           addedBy: currentUser,
           updatedBy: currentUser,
@@ -270,27 +347,24 @@
         document.getElementById("itemQty").value = "";
         document.getElementById("itemName").focus();
       } catch (err) {
-        alert("Error adding item. Make sure Firestore Test Mode is enabled!");
+        alert("Permission error! Firestore Rules check කරන්න.");
         console.error(err);
       }
     });
 
-    // Toggle Purchased
     window.toggleItem = async (id, currentStatus) => {
-      if (!currentUser) return openIdentityModal();
+      if (!currentUser) return;
       await updateDoc(doc(db, "groceries", id), {
         purchased: !currentStatus,
         updatedBy: currentUser
       });
     };
 
-    // Delete Single Item
     window.deleteItem = async (id) => {
-      if (!currentUser) return openIdentityModal();
+      if (!currentUser) return;
       await deleteDoc(doc(db, "groceries", id));
     };
 
-    // Clear All Purchased
     window.clearPurchased = async () => {
       if (!confirm("ගත්ත බඩු ඔක්කොම delete කරන්නද?")) return;
       const batch = writeBatch(db);
@@ -300,39 +374,15 @@
       await batch.commit();
     };
 
-    // Category Filter
     window.setFilter = (filter) => {
       currentFilter = filter;
       document.querySelectorAll(".filter-btn").forEach(btn => {
-        if (btn.dataset.filter === filter) {
-          btn.className = "filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-slate-800 text-white";
-        } else {
-          btn.className = "filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600";
-        }
+        btn.className = btn.dataset.filter === filter
+          ? "filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-slate-800 text-white"
+          : "filter-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600";
       });
       renderList();
     };
-
-    // Listen to Groceries in Real-time
-    const q = query(collection(db, "groceries"), orderBy("createdAt", "desc"));
-    onSnapshot(q, (snapshot) => {
-      snapshot.docChanges().forEach((change) => {
-        if (!isFirstLoad) {
-          const d = change.doc.data();
-          if (d.updatedBy && d.updatedBy !== currentUser) {
-            if (change.type === "added") showToast(`${d.updatedBy} "${d.name}" එකතු කළා ✨`);
-            if (change.type === "modified") showToast(`${d.updatedBy} "${d.name}" ${d.purchased ? "ගත්තා ✅" : "ආයෙත් දැම්මා"}`);
-          }
-        }
-      });
-      isFirstLoad = false;
-
-      allItems = [];
-      snapshot.forEach((docSnap) => {
-        allItems.push({ id: docSnap.id, ...docSnap.data() });
-      });
-      renderList();
-    });
 
     function renderItemCard(item) {
       const badgeColor = item.addedBy === "Nipuu" ? "bg-rose-100 text-rose-700" : "bg-teal-100 text-teal-700";
@@ -392,14 +442,6 @@
       } else {
         purchasedSection.classList.add("hidden");
       }
-    }
-
-    // Init
-    if (!currentUser) {
-      openIdentityModal();
-    } else {
-      applyUserTheme();
-      startPresenceHeartbeat();
     }
   </script>
 </body>
